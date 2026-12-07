@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "date": "2026-12-07",
+  "generatedAt": "2026-12-07T17:17:33.471Z",
+  "repo": "yamblog/yamblog",
+  "npm": {
+    "@yamblog/core": {
+      "lastWeek": 188,
+      "lastWeekRange": {
+        "start": "2026-11-30",
+        "end": "2026-12-06"
+      },
+      "lastMonth": 833,
+      "lastMonthRange": {
+        "start": "2026-11-07",
+        "end": "2026-12-06"
+      },
+      "perVersionLastWeek": {
+        "1.0.1": 4,
+        "2.0.0": 3,
+        "2.1.0": 33,
+        "2.2.0": 148
+      },
+      "dependentRepos": 0,
+      "dependentPackages": 0
+    },
+    "@yamblog/remark": {
+      "lastWeek": 103,
+      "lastWeekRange": {
+        "start": "2026-11-30",
+        "end": "2026-12-06"
+      },
+      "lastMonth": 349,
+      "lastMonthRange": {
+        "start": "2026-11-07",
+        "end": "2026-12-06"
+      },
+      "perVersionLastWeek": {
+        "1.0.1": 4,
+        "1.1.1": 2,
+        "1.2.0": 97
+      },
+      "dependentRepos": 0,
+      "dependentPackages": 0
+    },
+    "@yamblog/react": {
+      "lastWeek": 21,
+      "lastWeekRange": {
+        "start": "2026-11-30",
+        "end": "2026-12-06"
+      },
+      "lastMonth": 245,
+      "lastMonthRange": {
+        "start": "2026-11-07",
+        "end": "2026-12-06"
+      },
+      "perVersionLastWeek": {
+        "1.0.1": 4,
+        "1.1.1": 2,
+        "1.2.0": 15
+      },
+      "dependentRepos": 0,
+      "dependentPackages": 0
+    },
+    "@yamblog/next": {
+      "lastWeek": 31,
+      "lastWeekRange": {
+        "start": "2026-11-30",
+        "end": "2026-12-06"
+      },
+      "lastMonth": 421,
+      "lastMonthRange": {
+        "start": "2026-11-07",
+        "end": "2026-12-06"
+      },
+      "perVersionLastWeek": {
+        "1.0.1": 4,
+        "1.2.0": 14,
+        "2.0.0": 13
+      },
+      "dependentRepos": 0,
+      "dependentPackages": 0
+    },
+    "@yamblog/astro": {
+      "lastWeek": 107,
+      "lastWeekRange": {
+        "start": "2026-11-30",
+        "end": "2026-12-06"
+      },
+      "lastMonth": 332,
+      "lastMonthRange": {
+        "start": "2026-11-07",
+        "end": "2026-12-06"
+      },
+      "perVersionLastWeek": {
+        "1.0.1": 4,
+        "1.2.0": 3,
+        "1.3.0": 2,
+        "1.4.0": 98
+      },
+      "dependentRepos": 0,
+      "dependentPackages": 0
+    }
+  },
+  "github": {
+    "stars": 1,
+    "forks": 0,
+    "watchers": 0,
+    "openIssuesAndPrs": 3,
+    "traffic": {
+      "skipped": "GH_TRAFFIC_TOKEN not set"
+    }
+  },
+  "errors": []
+}
