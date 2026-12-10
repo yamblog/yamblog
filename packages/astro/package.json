@@ -1,6 +1,6 @@
 {
   "name": "@yamblog/astro",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "description": "Astro adapter for @yamblog/core",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -25,7 +25,7 @@
     "lint": "oxlint src/"
   },
   "dependencies": {
-    "@yamblog/core": "^2.2.0",
+    "@yamblog/core": "^3.0.0",
     "@yamblog/remark": "^1.2.0"
   },
   "peerDependencies": {
