@@ -66,6 +66,8 @@ export function loadAllPostsSync<TSchema extends z.ZodObject<z.ZodRawShape> = ty
     files = listMarkdownFiles(contentDir);
   } catch (err: unknown) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+      // The lib targets ES2020, which has no Error `cause` option.
+      // eslint-disable-next-line preserve-caught-error
       throw new Error(`yamblog: content directory not found: "${contentDir}"`);
     }
     throw err;
