@@ -146,7 +146,7 @@ const blog = createBlog({
     featured:    z.boolean().default(false),
     series:      z.string().optional(),
     seriesPart:  z.number().optional(),
-    canonicalUrl: z.string().url().optional(),
+    canonicalUrl: z.url().optional(),
   }),
 });
 

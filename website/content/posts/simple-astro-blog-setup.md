@@ -147,7 +147,7 @@ export const blog = defineBlog({
   contentDir: 'src/content/posts',
   siteUrl: import.meta.env.SITE,
   schema: defaultSchema.extend({
-    videoUrl: z.string().url().optional(),
+    videoUrl: z.url().optional(),
   }),
 });
 ```

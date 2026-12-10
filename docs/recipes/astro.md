@@ -1,11 +1,11 @@
 ---
 title: Astro Guide
-description: Full integration of @yamblog/core + @yamblog/astro in an Astro 5+ project.
+description: Full integration of @yamblog/core + @yamblog/astro in an Astro 6+ project.
 ---
 
 # Building a Complete Blog with Yamblog + Astro
 
-This guide covers every feature of the yamblog ecosystem in an Astro 5 project:
+This guide covers every feature of the yamblog ecosystem in an Astro 6+ project:
 listing, post detail, category pages, tag pages, search, related posts, RSS, sitemap, and JSON-LD.
 
 ## Install
@@ -564,5 +564,7 @@ Extend the default schema to add typed custom frontmatter fields. Add `astro che
 ```json
 "build": "astro check && astro build"
 ```
+
+On TypeScript 7, `astro check` refuses to run (it needs the TypeScript 5/6 API). Use `astro sync && tsc --noEmit && astro build` instead; it type-checks `.ts` files and the generated content types, but not `.astro` templates.
 
 See the [Custom Fields recipe](./custom-fields.md) for validation types and full examples.

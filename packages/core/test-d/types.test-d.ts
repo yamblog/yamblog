@@ -18,7 +18,7 @@ const expectType = <T>(_value: T): void => void 0;
 const projectSchema = defaultSchema.extend({
   company: z.string(),
   technologies: z.array(z.string()),
-  url: z.string().url().optional(),
+  url: z.url().optional(),
 });
 
 const projects = defineBlog({ contentDir: 'content/projects', schema: projectSchema });
@@ -136,3 +136,13 @@ defineBlog().generateLlmsTxtSync({ filter: p => p.company === 'x' });
 
 // serializeJsonLd returns a string
 expectType<string>(serializeJsonLd({ '@type': 'BlogPosting' }));
+
+// ---------------------------------------------------------------------------
+// zod 4 object variants: strict and loose objects are accepted as schemas
+// ---------------------------------------------------------------------------
+const strictBlog = defineBlog({ schema: defaultSchema.strict() });
+expectType<string>(strictBlog.getPostsSync()[0]!.title);
+const looseBlog = defineBlog({ schema: defaultSchema.loose() });
+expectType<string>(looseBlog.getPostsSync()[0]!.title);
+const strictObjectBlog = defineBlog({ schema: z.strictObject({ title: z.string(), date: z.coerce.date() }) });
+expectType<Date>(strictObjectBlog.getPostsSync()[0]!.date);

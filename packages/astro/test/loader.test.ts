@@ -3,8 +3,8 @@ import { join } from 'path';
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { z } from 'zod';
-import { z as z4 } from 'zod/v4';
-import { yamblogLoader, createYamblogLoader, detectAstroMajor } from '../src/loader';
+import { z as astroZ } from 'astro/zod';
+import { yamblogLoader } from '../src/loader';
 
 // Reuse the core test fixtures
 const fixturesDir = join(import.meta.dir, '../../core/test/fixtures');
@@ -73,13 +73,12 @@ describe('yamblogLoader', () => {
     expect(typeof entry!.data.readingTime).toBe('number');
   });
 
-  it('by default logs a bad contentDir, warns about the future default and keeps going', async () => {
+  it('by default logs and rethrows on a bad contentDir so the build fails', async () => {
     const loader = yamblogLoader({ base: '/nonexistent/path' });
     const store = makeStore();
-    const errorLogger = { ...logger, error: mock(() => {}), warn: mock(() => {}) };
-    await loader.load({ store, logger: errorLogger });
+    const errorLogger = { ...logger, error: mock(() => {}) };
+    await expect(loader.load({ store, logger: errorLogger })).rejects.toThrow('content directory not found');
     expect(errorLogger.error).toHaveBeenCalled();
-    expect(errorLogger.warn).toHaveBeenCalled();
     expect(store.entries.length).toBe(0);
   });
 
@@ -92,7 +91,7 @@ describe('yamblogLoader', () => {
     expect(store.entries.length).toBe(0);
   });
 
-  it('failOnError: false keeps the old log-and-continue behaviour without the warning', async () => {
+  it('failOnError: false keeps the 1.x log-and-continue behaviour without a warning', async () => {
     const loader = yamblogLoader({ base: '/nonexistent/path', failOnError: false });
     const store = makeStore();
     const errorLogger = { ...logger, error: mock(() => {}), warn: mock(() => {}) };
@@ -247,37 +246,18 @@ describe('yamblogLoader dev watcher', () => {
 });
 
 describe('yamblogLoader schema', () => {
-  it('detects the installed Astro major version', () => {
-    const major = detectAstroMajor();
-    expect(typeof major).toBe('number');
+  it('only provides the Astro 6+ createSchema hook', () => {
+    const loader = yamblogLoader({ base: fixturesDir });
+    expect('schema' in loader).toBe(false);
+    expect(typeof loader.createSchema).toBe('function');
   });
 
-  it('keeps the schema() function for Astro 5', () => {
-    const loader = createYamblogLoader({ base: fixturesDir }, { astroMajor: 5 });
-    expect(typeof loader.schema).toBe('function');
-    const shape = loader.schema!().shape;
-    expect(Object.keys(shape)).toEqual(expect.arrayContaining(['title', 'date', 'slug', 'readingTime']));
-  });
-
-  it('keeps the schema() function when the Astro version is unknown', () => {
-    const loader = createYamblogLoader({ base: fixturesDir }, { astroMajor: null });
-    expect(typeof loader.schema).toBe('function');
-  });
-
-  it('omits the function schema on Astro 6+ (which warns and ignores it)', () => {
-    for (const astroMajor of [6, 7]) {
-      const loader = createYamblogLoader({ base: fixturesDir }, { astroMajor });
-      expect('schema' in loader).toBe(false);
-      expect(typeof loader.createSchema).toBe('function');
-    }
-  });
-
-  it('createSchema returns an Astro-zod (v4) schema and entry types', async () => {
+  it('createSchema returns an Astro-zod schema and entry types', async () => {
     const loader = yamblogLoader({ base: fixturesDir });
     const { schema, types } = await loader.createSchema();
     // Astro 6+ only accepts zod 4 schemas (they carry `_zod`)
     expect(schema && typeof schema === 'object' && '_zod' in schema).toBe(true);
-    const parsed = (schema as z4.ZodType).parse({
+    const parsed = (schema as astroZ.ZodType).parse({
       title: 'T', date: '2024-01-15', id: 'blog-t', slug: 't', content: '', readingTime: 1,
     }) as Record<string, unknown>;
     expect(parsed.date).toBeInstanceOf(Date);
@@ -291,6 +271,15 @@ describe('yamblogLoader schema', () => {
     expect(types).toContain('readingTime: number');
   });
 
+  it('createSchema gives each parse a fresh copy of array defaults', async () => {
+    const { schema } = await yamblogLoader({ base: fixturesDir }).createSchema();
+    const input = { title: 'T', date: '2024-01-15', id: 'x', slug: 'x', content: '', readingTime: 1 };
+    const a = (schema as astroZ.ZodType).parse(input) as { tags: string[] };
+    a.tags.push('mutated');
+    const b = (schema as astroZ.ZodType).parse(input) as { tags: string[] };
+    expect(b.tags).toEqual([]);
+  });
+
   it('createSchema maps custom frontmatter schemas', async () => {
     const schema = z.object({
       title: z.string(),
@@ -298,16 +287,44 @@ describe('yamblogLoader schema', () => {
       status: z.enum(['a', 'b']),
       score: z.number().nullable().optional(),
       'kebab-key': z.string().default('x'),
-      meta: z.record(z.string()).optional(),
+      meta: z.record(z.string(), z.string()).optional(),
+      flags: z.record(z.enum(['x', 'y']), z.boolean()).optional(),
       shout: z.string().transform((s) => s.length),
+      website: z.url().optional(),
+      when: z.iso.date().optional(),
+      kind: z.literal(['post', 'note']),
+      pair: z.tuple([z.string(), z.number()]).optional(),
+      count: z.coerce.number().pipe(z.number().int()),
     });
     const loader = yamblogLoader({ base: fixturesDir, schema });
-    const { types } = await loader.createSchema();
+    const { schema: astroSchema, types } = await loader.createSchema();
     expect(types).toContain('status: "a" | "b"');
     expect(types).toContain('score?: number | null | undefined');
     expect(types).toContain('"kebab-key": string');
     expect(types).toContain('meta?: Record<string, string> | undefined');
+    expect(types).toContain('flags?: Record<"x" | "y", boolean> | undefined');
     expect(types).toContain('shout: unknown');
+    expect(types).toContain('website?: string | undefined');
+    expect(types).toContain('when?: string | undefined');
+    expect(types).toContain('kind: "post" | "note"');
+    expect(types).toContain('pair?: [string, number] | undefined');
+    expect(types).toContain('count: number');
     expect(types).toContain('slug: string');
+    const parsed = (astroSchema as astroZ.ZodType).parse({
+      title: 'T', date: '2024-01-15', status: 'a', shout: 3, kind: 'note', count: 2,
+      id: 'x', slug: 'x', content: '', readingTime: 1,
+    }) as Record<string, unknown>;
+    expect(parsed['kebab-key']).toBe('x');
+    expect(parsed.kind).toBe('note');
+  });
+
+  it('createSchema keeps unknown keys for loose schemas', async () => {
+    const loader = yamblogLoader({ base: fixturesDir, schema: z.looseObject({ title: z.string() }) });
+    const { schema, types } = await loader.createSchema();
+    expect(types).toContain('[key: string]: unknown');
+    const parsed = (schema as astroZ.ZodType).parse({
+      title: 'T', extra: 1, id: 'x', slug: 'x', content: '', readingTime: 1,
+    }) as Record<string, unknown>;
+    expect(parsed.extra).toBe(1);
   });
 });

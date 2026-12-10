@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { loadAllPostsSync, contentSignature, getPostBySlug, findPostBySlug, getPostsByCategory, getPostsByTag, getFeaturedPosts, getCategories, getTags, getAdjacentPosts } from './query.js';
 import { normalizeBasePath } from './utils.js';
 import { assertPostsHaveField } from './guards.js';
@@ -8,12 +7,12 @@ import { generateRss } from './rss.js';
 import { generateSitemap } from './sitemap.js';
 import { generateLlmsTxt } from './llms.js';
 import { defaultSchema } from './types.js';
-import type { Blog, BlogConfig, Post, RssOptions, SitemapOptions, LlmsTxtOptions, SearchIndexOptions, SearchIndexEntry } from './types.js';
+import type { Blog, BlogConfig, Post, RssOptions, SitemapOptions, LlmsTxtOptions, SearchIndexOptions, SearchIndexEntry, FrontmatterSchema } from './types.js';
 
 /** How long (ms) a dev-mode content-directory check is reused. */
 const DEV_SIGNATURE_TTL_MS = 100;
 
-export function createBlog<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function createBlog<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   config: BlogConfig<TSchema>,
 ): Blog<TSchema> {
   // The engine's work — reading local .md files, parsing, validating — is
@@ -60,7 +59,7 @@ export function createBlog<TSchema extends z.ZodObject<z.ZodRawShape> = typeof d
     invalidateIfStale();
     queryPostsCache ??= config.includeDrafts
       ? getAllPosts()
-      : getAllPosts().filter(post => !(post as Post).draft);
+      : getAllPosts().filter(post => !(post as unknown as Post).draft);
     return queryPostsCache;
   };
 
@@ -84,13 +83,13 @@ export function createBlog<TSchema extends z.ZodObject<z.ZodRawShape> = typeof d
   // defaults: an explicit `siteUrl: undefined` (e.g. an unset env var) must
   // fall back to the config, not clobber it.
   const generateRssSync = (options: RssOptions) =>
-    generateRss(getAllPosts() as Post[], {
+    generateRss(getAllPosts() as unknown as Post[], {
       ...options,
       siteUrl: options.siteUrl ?? config.siteUrl ?? '',
       basePath: options.basePath ?? basePath,
     });
   const generateSitemapSync = (options: SitemapOptions = {}) =>
-    generateSitemap(getAllPosts() as Post[], {
+    generateSitemap(getAllPosts() as unknown as Post[], {
       ...options,
       siteUrl: options.siteUrl ?? config.siteUrl ?? '',
       basePath: options.basePath ?? basePath,
@@ -102,7 +101,7 @@ export function createBlog<TSchema extends z.ZodObject<z.ZodRawShape> = typeof d
       basePath: options.basePath ?? basePath,
     });
   const generateSearchIndexSync = (options: SearchIndexOptions = {}): SearchIndexEntry[] => {
-    const posts = getAllPosts() as Post[];
+    const posts = getAllPosts() as unknown as Post[];
     const published = options.includeDrafts ? posts : posts.filter(post => !post.draft);
     assertPostsHaveField(published, 'date', 'generateSearchIndex()');
     return published.map(post => ({

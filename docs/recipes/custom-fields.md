@@ -16,7 +16,7 @@ import { defineBlog, defaultSchema } from '@yamblog/core';
 import { z } from 'zod';
 
 const blogSchema = defaultSchema.extend({
-  authorWebpage: z.string().url().optional(),
+  authorWebpage: z.url().optional(),
 });
 
 export const blog = defineBlog({
@@ -33,7 +33,7 @@ Any post that sets `authorWebpage` in frontmatter will be validated as a URL. Po
 
 ```typescript
 const blogSchema = defaultSchema.extend({
-  authorWebpage: z.string().url().optional(),
+  authorWebpage: z.url().optional(),
   subtitle: z.string().optional(),
 });
 ```
@@ -43,7 +43,7 @@ const blogSchema = defaultSchema.extend({
 ```typescript
 const blogSchema = defaultSchema.extend({
   // build will fail if this field is missing from any post
-  canonical: z.string().url(),
+  canonical: z.url(),
 });
 ```
 
@@ -98,7 +98,7 @@ import { defineBlog, defaultSchema } from '@yamblog/core';
 import { z } from 'zod';
 
 export const blogSchema = defaultSchema.extend({
-  authorWebpage: z.string().url().optional(),
+  authorWebpage: z.url().optional(),
 });
 
 export const blog = defineBlog({
@@ -173,6 +173,8 @@ Astro's bundler transpiles TypeScript but doesn't type-check `.astro` templates.
 ```json
 "build": "astro check && astro build"
 ```
+
+On TypeScript 7, `astro check` refuses to run (it needs the TypeScript 5/6 API). Use `astro sync && tsc --noEmit && astro build` instead; it type-checks `.ts` files and the generated content types, but not `.astro` templates.
 
 ### React / Vite
 Add `tsc --noEmit` before bundling:

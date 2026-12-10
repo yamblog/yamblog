@@ -49,7 +49,7 @@ The hook only scans staged changes. To scan the whole working tree manually, ins
 bun run build      # build all packages (also validates example content)
 bun run test       # build, then run all package test suites and the scripts tests
 bun run typecheck  # tsc --noEmit across all packages
-bun run lint       # ESLint across packages/ (sources and tests) and scripts/
+bun run lint       # oxlint across packages/ (sources and tests) and scripts/
 bun run dev:website  # run the docs site locally
 bun run example:next # run the Next.js example app
 ```

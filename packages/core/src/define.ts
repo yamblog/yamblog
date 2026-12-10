@@ -1,10 +1,9 @@
-import { z } from 'zod';
 import { join, isAbsolute } from 'path';
 import { createBlog } from './blog.js';
 import { defaultSchema } from './types.js';
-import type { Blog, BlogConfig } from './types.js';
+import type { Blog, BlogConfig, FrontmatterSchema } from './types.js';
 
-export type DefineBlogConfig<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema> =
+export type DefineBlogConfig<TSchema extends FrontmatterSchema = typeof defaultSchema> =
   Omit<BlogConfig<TSchema>, 'contentDir'> & {
     contentDir?: string;
   };
@@ -80,7 +79,7 @@ function resolveContentDir(contentDir: string): string {
  */
 export function defineBlog(): Blog<typeof defaultSchema>;
 export function defineBlog(contentDir: string, siteUrl?: string): Blog<typeof defaultSchema>;
-export function defineBlog<TSchema extends z.ZodObject<z.ZodRawShape>>(
+export function defineBlog<TSchema extends FrontmatterSchema>(
   config: DefineBlogConfig<TSchema>,
 ): Blog<TSchema>;
 // Implementation — overload signatures above are the public contract

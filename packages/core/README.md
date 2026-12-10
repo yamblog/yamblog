@@ -10,7 +10,7 @@ Framework-agnostic markdown blog engine. File-based, type-safe, zero-config.
 npm install @yamblog/core zod
 ```
 
-`zod` (^3.22) is a peer dependency — schemas you pass to `createBlog` are
+`zod` (^4.0) is a peer dependency — schemas you pass to `createBlog` are
 built with your own zod, so core resolves to that same instance instead of
 bundling its own copy.
 
@@ -167,7 +167,7 @@ import { z } from 'zod';
 const projectSchema = defaultSchema.extend({
   company: z.string(),
   technologies: z.array(z.string()),
-  videoUrl: z.string().url().optional(),
+  videoUrl: z.url().optional(),
 });
 
 const projects = createBlog({

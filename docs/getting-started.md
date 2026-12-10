@@ -123,7 +123,7 @@ import { z } from 'zod';
 const blog = createBlog({
   contentDir: './content/posts',
   schema: defaultSchema.extend({
-    videoUrl: z.string().url().optional(),
+    videoUrl: z.url().optional(),
   }),
 });
 

@@ -1,6 +1,5 @@
-import { z } from 'zod';
 import { defaultSchema } from './types.js';
-import type { Post } from './types.js';
+import type { Post, FrontmatterSchema } from './types.js';
 import { assertPostsHaveField } from './guards.js';
 
 // Lowercased post bodies, memoised per post object so a search endpoint does
@@ -21,7 +20,7 @@ function lowerContent(post: Post): string {
  * Title match = 3pts, excerpt match = 2pts, tag match = 1pt, content match = 1pt.
  * Posts with score 0 are excluded from results.
  */
-export function searchPosts<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function searchPosts<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   posts: Post<TSchema>[],
   query: string,
 ): Post<TSchema>[] {
@@ -32,7 +31,7 @@ export function searchPosts<TSchema extends z.ZodObject<z.ZodRawShape> = typeof 
 
   return posts
     .map(post => {
-      const p = post as Post;
+      const p = post as unknown as Post;
       let score = 0;
       if (p.title.toLowerCase().includes(q)) score += 3;
       if (p.excerpt?.toLowerCase().includes(q)) score += 2;

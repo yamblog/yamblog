@@ -37,7 +37,7 @@ describe('shouldImpactAll', () => {
     'bunfig.toml',
     'package.json',
     'tsconfig.base.json',
-    'eslint.config.mjs',
+    '.oxlintrc.json',
     'scripts/build-changed.mjs',
     '.github/workflows/ci.yml',
   ])('%s rebuilds everything', (file) => {

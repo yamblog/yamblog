@@ -1,16 +1,15 @@
-import { z } from 'zod';
 import { defaultSchema } from './types.js';
-import type { Post, RelatedPostsConfig } from './types.js';
+import type { Post, RelatedPostsConfig, FrontmatterSchema } from './types.js';
 import { assertPostHasField } from './guards.js';
 
 const TAGS_HINT = "pass relatedPosts.scorer or relatedPosts.strategy: 'category'";
 
-function defaultScorer<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+function defaultScorer<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   strategy: RelatedPostsConfig['strategy'] = 'tags+category',
 ): (current: Post<TSchema>, candidate: Post<TSchema>) => number {
   return (current, candidate) => {
-    const c = current as Post;
-    const d = candidate as Post;
+    const c = current as unknown as Post;
+    const d = candidate as unknown as Post;
     let score = 0;
     if (strategy === 'tags' || strategy === 'tags+category') {
       assertPostHasField(c, 'tags', 'getRelatedPosts()', TAGS_HINT);
@@ -32,7 +31,7 @@ function defaultScorer<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defau
  * Posts with score 0 are excluded.
  * The current post is always excluded from results.
  */
-export function getRelatedPosts<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function getRelatedPosts<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   posts: Post<TSchema>[],
   slug: string,
   config: RelatedPostsConfig<TSchema>,

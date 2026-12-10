@@ -23,18 +23,18 @@
     "build": "rm -rf ./dist && tsc -p tsconfig.json",
     "test": "bun test",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.typetest.json",
-    "lint": "eslint src/"
+    "lint": "oxlint src/"
   },
   "dependencies": {
     "gray-matter": "^4.0.3"
   },
   "peerDependencies": {
-    "zod": "^3.22.4"
+    "zod": "^4.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
-    "typescript": "^6.0.0",
-    "zod": "^3.22.4"
+    "typescript": "^7.0.2",
+    "zod": "^4.6.7"
   },
   "keywords": [
     "blog",
