@@ -23,6 +23,11 @@ updates:
       - dependency-name: zod
         update-types:
           - version-update:semver-major
+      # TypeScript 7: `astro check` (website) refuses it and typescript-eslint
+      # 8.x peers on typescript <6.1.0. Remove when both support it.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     # At most two PRs a week for this ecosystem: one with every minor and
     # patch update, one with every major update. Majors are kept apart so a
     # breaking upgrade never blocks the routine ones.
