@@ -2,7 +2,7 @@ import matter from 'gray-matter';
 import { z } from 'zod';
 import { defaultSchema } from './types.js';
 import { readingTime, generateId } from './utils.js';
-import type { Post } from './types.js';
+import type { Post, FrontmatterSchema } from './types.js';
 
 function rejectCodeFrontmatter(): never {
   throw new Error(
@@ -37,11 +37,9 @@ function describeSource(slug: string, filename?: string): string {
   return filename ? `post "${slug}" (${filename})` : `post "${slug}"`;
 }
 
-/** True for a ZodDate (zod 3 or zod 4), including z.coerce.date(). */
+/** True for a zod 4 date schema, including z.coerce.date(). */
 function isZodDate(field: unknown): boolean {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const def = (field as any)?._def;
-  return def?.typeName === 'ZodDate' || def?.type === 'date';
+  return (field as { _zod?: { def?: { type?: string } } } | undefined)?._zod?.def?.type === 'date';
 }
 
 /**
@@ -57,7 +55,7 @@ const MIN_NUMERIC_DATE = 1e11;
  *
  * `filename` is only used to make error messages point at the file.
  */
-export function parsePost<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function parsePost<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   raw: string,
   slug: string,
   schema?: TSchema,
@@ -105,7 +103,7 @@ export function parsePost<TSchema extends z.ZodObject<z.ZodRawShape> = typeof de
   const result = s.safeParse(input);
   if (!result.success) {
     throw new Error(
-      `Invalid frontmatter in ${describeSource(slug, filename)}:\n${result.error.message}`,
+      `Invalid frontmatter in ${describeSource(slug, filename)}:\n${z.prettifyError(result.error)}`,
     );
   }
 

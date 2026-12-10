@@ -98,7 +98,7 @@ import { z } from 'zod';
 export const blog = defineBlog({
   contentDir: 'content/posts',
   schema: defaultSchema.extend({
-    videoUrl: z.string().url().optional(),
+    videoUrl: z.url().optional(),
   }),
 });
 

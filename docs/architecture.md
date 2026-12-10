@@ -10,7 +10,7 @@ description: How @yamblog/* packages fit together — data flow, package overvie
 ```
 @yamblog/core       Framework-agnostic engine
 @yamblog/next       Next.js App Router adapter
-@yamblog/astro      Astro 5 Content Layer adapter
+@yamblog/astro      Astro 6+ Content Layer adapter
 @yamblog/react      React hooks + components (Vite / CRA)
 @yamblog/remark     Optional remark plugins (TOC, embeds, interactive)
 ```
@@ -91,7 +91,7 @@ Implements the [Astro Content Layer](https://docs.astro.build/en/guides/content-
 
 The package avoids a hard runtime dependency on the `astro` package by using
 duck-typed interfaces (`AstroLoaderContext`, `AstroDataStore`) that match the
-Astro 5 Content Layer contract.
+Astro 6+ Content Layer contract.
 
 ## `@yamblog/react`
 

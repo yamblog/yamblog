@@ -1,7 +1,6 @@
-import { z } from 'zod';
 import { buildPostUrl } from './utils.js';
 import { defaultSchema } from './types.js';
-import type { Post, LlmsTxtOptions } from './types.js';
+import type { Post, LlmsTxtOptions, FrontmatterSchema } from './types.js';
 
 const DEFAULT_FILTER = (post: Post) => post.featured;
 
@@ -24,14 +23,14 @@ function linkUrl(url: string): string {
   return url.replace(/[\s()<>]/g, ch => `%${ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
 }
 
-export function generateLlmsTxt<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function generateLlmsTxt<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   posts: Post<TSchema>[],
   options: LlmsTxtOptions<TSchema> & { siteUrl: string },
 ): string {
   const { sectionTitle = 'Blog' } = options;
   const siteUrl = options.siteUrl ?? '';
   const filter = options.filter ?? (DEFAULT_FILTER as unknown as (post: Post<TSchema>) => boolean);
-  const published = options.includeDrafts ? posts : posts.filter(post => !(post as Post).draft);
+  const published = options.includeDrafts ? posts : posts.filter(post => !(post as unknown as Post).draft);
 
   const filtered = published.filter(filter);
   const heading = `## ${oneLine(sectionTitle)}`;
@@ -42,7 +41,7 @@ export function generateLlmsTxt<TSchema extends z.ZodObject<z.ZodRawShape> = typ
 
   const items = filtered
     .map(entry => {
-      const post = entry as Post;
+      const post = entry as unknown as Post;
       const url = linkUrl(buildPostUrl(siteUrl, options.basePath, post.slug));
       const title = linkText(String(post.title));
       return post.excerpt

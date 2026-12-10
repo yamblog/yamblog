@@ -8,7 +8,7 @@ const ROOT_FILES_THAT_IMPACT_ALL = new Set([
   'bunfig.toml',
   'package.json',
   'tsconfig.base.json',
-  'eslint.config.mjs',
+  '.oxlintrc.json',
 ]);
 
 const ROOT_PREFIXES_THAT_IMPACT_ALL = ['scripts/', '.github/'];

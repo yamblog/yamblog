@@ -1,12 +1,11 @@
 import { readdirSync, readFileSync, statSync } from 'fs';
 import type { Dirent } from 'fs';
 import { join } from 'path';
-import { z } from 'zod';
 import { parsePost, errorWithCause } from './parser.js';
 import { assertPostsHaveField, missingFieldError } from './guards.js';
 import { defaultSlugify } from './utils.js';
 import { PostNotFoundError } from './errors.js';
-import type { Post, BlogConfig, AdjacentPosts } from './types.js';
+import type { Post, BlogConfig, AdjacentPosts, FrontmatterSchema } from './types.js';
 import { defaultSchema } from './types.js';
 
 const MARKDOWN_FILE = /\.mdx?$/;
@@ -53,7 +52,7 @@ function defaultSort(a: { date?: unknown; slug?: unknown }, b: { date?: unknown;
  * entirely synchronous (local file reads + parsing); the async `loadAllPosts`
  * is a thin wrapper for API compatibility.
  */
-export function loadAllPostsSync<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function loadAllPostsSync<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   config: BlogConfig<TSchema>,
 ): Post<TSchema>[] {
   const { contentDir } = config;
@@ -101,7 +100,7 @@ export function loadAllPostsSync<TSchema extends z.ZodObject<z.ZodRawShape> = ty
   return posts.sort(sortBy);
 }
 
-export async function loadAllPosts<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export async function loadAllPosts<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   config: BlogConfig<TSchema>,
 ): Promise<Post<TSchema>[]> {
   return loadAllPostsSync(config);
@@ -122,21 +121,21 @@ export function contentSignature(contentDir: string): string {
   }
 }
 
-export function loadPostsSync<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function loadPostsSync<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   config: BlogConfig<TSchema>,
 ): Post<TSchema>[] {
   const posts = loadAllPostsSync(config);
   if (config.includeDrafts) return posts;
-  return posts.filter(post => !(post as Post).draft);
+  return posts.filter(post => !(post as unknown as Post).draft);
 }
 
-export async function loadPosts<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export async function loadPosts<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   config: BlogConfig<TSchema>,
 ): Promise<Post<TSchema>[]> {
   return loadPostsSync(config);
 }
 
-export function getPostBySlug<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function getPostBySlug<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   posts: Post<TSchema>[],
   slug: string,
 ): Post<TSchema> {
@@ -145,47 +144,47 @@ export function getPostBySlug<TSchema extends z.ZodObject<z.ZodRawShape> = typeo
   return post;
 }
 
-export function findPostBySlug<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function findPostBySlug<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   posts: Post<TSchema>[],
   slug: string,
 ): Post<TSchema> | null {
   return posts.find(p => p.slug === slug) ?? null;
 }
 
-export function getPostsByCategory<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function getPostsByCategory<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   posts: Post<TSchema>[],
   category: string,
 ): Post<TSchema>[] {
-  return posts.filter(p => (p as Post).category === category);
+  return posts.filter(p => (p as unknown as Post).category === category);
 }
 
-export function getPostsByTag<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function getPostsByTag<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   posts: Post<TSchema>[],
   tag: string,
 ): Post<TSchema>[] {
   assertPostsHaveField(posts, 'tags', 'getPostsByTag()');
-  return posts.filter(p => (p as Post).tags.includes(tag));
+  return posts.filter(p => (p as unknown as Post).tags.includes(tag));
 }
 
-export function getFeaturedPosts<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function getFeaturedPosts<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   posts: Post<TSchema>[],
 ): Post<TSchema>[] {
-  return posts.filter(p => (p as Post).featured);
+  return posts.filter(p => (p as unknown as Post).featured);
 }
 
-export function getCategories<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function getCategories<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   posts: Post<TSchema>[],
 ): string[] {
-  return [...new Set(posts.map(p => (p as Post).category).filter(Boolean) as string[])];
+  return [...new Set(posts.map(p => (p as unknown as Post).category).filter(Boolean) as string[])];
 }
 
-export function getTags<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function getTags<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   posts: Post<TSchema>[],
 ): string[] {
-  return [...new Set(posts.flatMap(p => (p as Post).tags))];
+  return [...new Set(posts.flatMap(p => (p as unknown as Post).tags))];
 }
 
-export function getAdjacentPosts<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema>(
+export function getAdjacentPosts<TSchema extends FrontmatterSchema = typeof defaultSchema>(
   posts: Post<TSchema>[],
   slug: string,
 ): AdjacentPosts<TSchema> {

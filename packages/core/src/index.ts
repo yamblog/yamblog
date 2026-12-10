@@ -18,4 +18,6 @@ export type {
   RelatedPostsConfig,
   SearchIndexEntry,
   SearchIndexOptions,
+  FrontmatterSchema,
+  DefaultFrontmatter,
 } from './types.js';

@@ -18,7 +18,7 @@
     "build": "tsc",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src/"
+    "lint": "oxlint src/"
   },
   "dependencies": {
     "github-slugger": "^2.0.0",
@@ -46,7 +46,7 @@
     "@types/node": "^26.6.6",
     "remark": "^15.0.0",
     "remark-directive": "^4.0.0",
-    "typescript": "^6.0.0"
+    "typescript": "^7.0.2"
   },
   "keywords": [
     "remark",

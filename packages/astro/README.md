@@ -75,8 +75,7 @@ const html = await toHtml(post.content, { remarkPlugins: [[remarkToc, { ids: tru
 
 If you prefer `getCollection()` over the blog instance, register the loader as a collection.
 This is an alternative to steps 1-3, not a requirement for them. The loader needs the
-Content Layer API, so it requires Astro 5 or later (the package's `astro` peer range is wider
-because the components and the blog-instance setup above do not use the loader).
+Content Layer API with `createSchema()`, so it requires Astro 6 or later (Astro's own zod 4).
 
 ```ts
 // src/content.config.ts
@@ -99,13 +98,13 @@ const posts = (await getCollection('blog')).map(entry => entry.data);
 
 The loader:
 
-- Logs an error when posts cannot be loaded (invalid frontmatter, duplicate slugs,
-  missing directory) and keeps going. Pass `failOnError: true` to fail the build instead;
-  this becomes the default in the next major version.
+- Fails the build when posts cannot be loaded (invalid frontmatter, duplicate slugs,
+  missing directory): the error is logged and rethrown. Pass `failOnError: false` to log
+  the error and keep the previous store contents instead (the 1.x default).
 - Sets a digest on each entry, so unchanged posts are not rewritten on reload, and removes
   entries whose file was deleted.
 - Reloads in `astro dev` when a `.md`/`.mdx` file under `base` is added, changed or removed.
-- Provides entry types via `createSchema()` on Astro 6+, and via `schema()` on Astro 5.
+- Provides entry types via `createSchema()`.
 
 ## Security: trusted vs untrusted content
 
@@ -154,7 +153,7 @@ timezone.
 | `base` | `string` | required | Posts directory: absolute, or relative to the project root (`process.cwd()`) |
 | `pattern` | `string?` | — | Reserved for future glob support |
 | `schema` | `ZodObject?` | core schema | Custom frontmatter Zod schema. System fields (`id`, `slug`, `content`, `readingTime`) are added automatically |
-| `failOnError` | `boolean?` | `false` | `true` rethrows load errors so the build fails. `false` logs them and keeps the previous store contents. The default becomes `true` in the next major |
+| `failOnError` | `boolean?` | `true` | `true` rethrows load errors so the build fails. `false` logs them and keeps the previous store contents |
 
 ### `BlogPostPage` props
 

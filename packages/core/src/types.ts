@@ -15,9 +15,15 @@ export const defaultSchema = z.object({
 
 export type DefaultFrontmatter = z.infer<typeof defaultSchema>;
 
+/**
+ * Any zod 4 object schema usable as a frontmatter schema: `z.object()`,
+ * `z.strictObject()`, `z.looseObject()`, or `defaultSchema.extend({ … })`.
+ */
+export type FrontmatterSchema = z.ZodObject<z.ZodRawShape, z.core.$ZodObjectConfig>;
+
 // A parsed blog post — schema fields merged with system fields.
 // TSchema defaults to defaultSchema, so Post with no args is backward-compatible.
-export type Post<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema> =
+export type Post<TSchema extends FrontmatterSchema = typeof defaultSchema> =
   z.infer<TSchema> & {
     /** Stable ID: "blog-{slug}" — safe to use as foreign key in external services */
     id: string;
@@ -41,7 +47,7 @@ export type SearchIndexEntry = {
   readingTime: number;
 };
 
-export type AdjacentPosts<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema> = {
+export type AdjacentPosts<TSchema extends FrontmatterSchema = typeof defaultSchema> = {
   prev: Post<TSchema> | null;
   next: Post<TSchema> | null;
 };
@@ -82,7 +88,7 @@ export type SitemapOptions = {
   includeDrafts?: boolean;
 };
 
-export type LlmsTxtOptions<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema> = {
+export type LlmsTxtOptions<TSchema extends FrontmatterSchema = typeof defaultSchema> = {
   /** Section heading. Default: 'Blog' */
   sectionTitle?: string;
   /** Falls back to siteUrl set in createBlog/defineBlog config */
@@ -110,7 +116,7 @@ export type SearchIndexOptions = {
   includeDrafts?: boolean;
 };
 
-export type RelatedPostsConfig<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema> = {
+export type RelatedPostsConfig<TSchema extends FrontmatterSchema = typeof defaultSchema> = {
   /** Max related posts to return. Default: 3 */
   limit?: number;
   /** Built-in strategy. Default: 'tags+category' */
@@ -119,7 +125,7 @@ export type RelatedPostsConfig<TSchema extends z.ZodObject<z.ZodRawShape> = type
   scorer?: (current: Post<TSchema>, candidate: Post<TSchema>) => number;
 };
 
-export type BlogConfig<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema> = {
+export type BlogConfig<TSchema extends FrontmatterSchema = typeof defaultSchema> = {
   /** Path to the directory containing .md files */
   contentDir: string;
   /** Site URL used as the base for RSS, sitemap, and JSON-LD links */
@@ -162,7 +168,7 @@ export type BlogConfig<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defau
 // synchronous, so the async methods are thin wrappers kept for compatibility.
 // Use the sync variants in Pages Router `getStaticProps`, module-scope
 // constants, and standalone build scripts.
-export type Blog<TSchema extends z.ZodObject<z.ZodRawShape> = typeof defaultSchema> = {
+export type Blog<TSchema extends FrontmatterSchema = typeof defaultSchema> = {
   /** Site URL provided in config, or auto-detected by defineBlog() */
   siteUrl: string;
   /** Normalized URL path prefix for posts ('/blog' by default) */

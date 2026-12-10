@@ -17,7 +17,7 @@
     "test:scripts": "bun test ./scripts",
     "smoke:pack": "node scripts/pack-smoke.mjs",
     "typecheck": "bun run --filter './packages/*' typecheck",
-    "lint": "eslint packages scripts",
+    "lint": "oxlint packages scripts",
     "dev:website": "bun run --filter website dev",
     "example:next": "bun run --filter with-next dev",
     "changeset": "changeset",
@@ -26,13 +26,12 @@
   },
   "devDependencies": {
     "@changesets/cli": "3.1.0",
-    "@eslint/js": "^10.0.1",
     "@types/node": "26.6.11",
-    "eslint": "^10.16.0",
-    "typescript": "6.0.3",
-    "typescript-eslint": "^8.72.1"
+    "typescript": "7.0.2",
+    "oxlint": "1.96.0"
   },
   "overrides": {
-    "fflate": "^0.7.5"
+    "fflate": "^0.7.5",
+    "css-what": "^8.1.0"
   }
 }
