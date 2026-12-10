@@ -61,9 +61,9 @@
     },
     "packages/astro": {
       "name": "@yamblog/astro",
-      "version": "1.4.0",
+      "version": "2.0.0",
       "dependencies": {
-        "@yamblog/core": "^2.2.0",
+        "@yamblog/core": "^3.0.0",
         "@yamblog/remark": "^1.2.0",
       },
       "devDependencies": {
@@ -79,7 +79,7 @@
     },
     "packages/core": {
       "name": "@yamblog/core",
-      "version": "2.2.0",
+      "version": "3.0.0",
       "dependencies": {
         "gray-matter": "^4.0.3",
       },
@@ -94,10 +94,10 @@
     },
     "packages/next": {
       "name": "@yamblog/next",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "dependencies": {
         "@vercel/og": "^1.0.3",
-        "@yamblog/core": "^2.2.0",
+        "@yamblog/core": "^3.0.0",
         "react-markdown": "^10.1.0",
       },
       "devDependencies": {
@@ -116,9 +116,9 @@
     },
     "packages/react": {
       "name": "@yamblog/react",
-      "version": "1.2.0",
+      "version": "2.0.0",
       "dependencies": {
-        "@yamblog/core": "^2.2.0",
+        "@yamblog/core": "^3.0.0",
         "react-markdown": "^10.1.0",
       },
       "devDependencies": {
