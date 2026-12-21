@@ -24,3 +24,8 @@ date,package,last_week,last_month,dependent_repos,dependent_packages,stars,forks
 2026-12-14,@yamblog/react,220,460,0,0,1,0
 2026-12-14,@yamblog/next,316,702,0,0,1,0
 2026-12-14,@yamblog/astro,338,661,0,0,1,0
+2026-12-21,@yamblog/core,260,1390,0,3,1,0
+2026-12-21,@yamblog/remark,42,349,0,1,1,0
+2026-12-21,@yamblog/react,64,343,0,0,1,0
+2026-12-21,@yamblog/next,133,589,0,0,1,0
+2026-12-21,@yamblog/astro,69,547,0,0,1,0
