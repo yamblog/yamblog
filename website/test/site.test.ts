@@ -1,13 +1,14 @@
 // Source and build-output checks for the website audit fixes
 // (QWEB-01 headers, QWEB-02 fonts, QWEB-03 URLs/sitemaps, QDOC-07 hero).
-// The dist checks run only after `bun run build` has produced website/dist.
+// The build-output checks run only after `bun run build` has produced the
+// static assets (@astrojs/cloudflare 15 writes them to .cloudflare/output).
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(import.meta.dir, '..');
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
-const client = join(root, 'dist/client');
+const client = join(root, '.cloudflare/output/v1/workers/default/assets');
 const hasDist = existsSync(join(client, 'index.html'));
 
 describe('source', () => {
@@ -52,9 +53,12 @@ describe('source', () => {
 
 describe.skipIf(!hasDist)('build output', () => {
   const html = (p: string) => readFileSync(join(client, p), 'utf8');
-  const postSlugs = readdirSync(join(client, 'blog'), { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => d.name);
+  // bun runs describe bodies even when skipped, so only read the output if it exists.
+  const postSlugs = hasDist
+    ? readdirSync(join(client, 'blog'), { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .map((d) => d.name)
+    : [];
 
   test('internal post links use the canonical trailing-slash form', () => {
     expect(postSlugs.length).toBeGreaterThan(0);
